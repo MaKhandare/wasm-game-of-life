@@ -1,6 +1,7 @@
 mod utils;
 
 use wasm_bindgen::prelude::*;
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
 #[wasm_bindgen]
 pub enum Cell {
@@ -19,8 +20,8 @@ pub struct World {
 #[wasm_bindgen]
 impl World {
     pub fn new() -> Self {
-        let width = 20;
-        let height = 20;
+        let width = 400;
+        let height = 400;
 
         let cells = (0..width * height)
             .map(|i| {
@@ -40,6 +41,37 @@ impl World {
             height,
             cells,
         }
+    }
+
+    pub fn render(&self) -> Result<(), JsValue> {
+        let window = web_sys::window().expect("No window");
+        let document = window.document().expect("No document");
+        let canvas = document
+            .get_element_by_id("canvas")
+            .expect("No canvas")
+            .dyn_into::<HtmlCanvasElement>()?;
+
+        let context = canvas
+            .get_context("2d")
+            .expect("No context")
+            .expect("No context")
+            .dyn_into::<CanvasRenderingContext2d>()?;
+
+        for (i, cell) in self.cells.iter().enumerate() {
+            let x = (i as u32 % self.width) as f64 * 20.0;
+            let y = (i as u32 / self.width) as f64 * 20.0;
+
+            let color = match cell {
+                Cell::Alive => "#000000",
+                Cell::Dead => "#FFFFFF",
+                Cell::Zombie => "#00AA00",
+            };
+
+            context.set_fill_style_str(color);
+            context.fill_rect(x, y, 20.0, 20.0);
+        }
+
+        Ok(())
     }
 }
 
