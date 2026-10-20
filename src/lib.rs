@@ -3,11 +3,11 @@ mod utils;
 use wasm_bindgen::prelude::*;
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
-#[wasm_bindgen]
+#[derive()]
 pub enum Cell {
     Dead,
     Alive,
-    Zombie,
+    Zombie(u8),
 }
 
 #[wasm_bindgen]
@@ -49,8 +49,12 @@ impl World {
         let canvas = document
             .get_element_by_id("canvas")
             .expect("No canvas")
+            // spooky dynamic cast
             .dyn_into::<HtmlCanvasElement>()?;
 
+        // get_context returns Result<Option,... >
+        // thats why 2 expects i assume
+        // there must be a better way?
         let context = canvas
             .get_context("2d")
             .expect("No context")
@@ -64,7 +68,7 @@ impl World {
             let color = match cell {
                 Cell::Alive => "#000000",
                 Cell::Dead => "#FFFFFF",
-                Cell::Zombie => "#00AA00",
+                Cell::Zombie(_) => "#00AA00",
             };
 
             context.set_fill_style_str(color);
