@@ -1,5 +1,3 @@
-mod utils;
-
 use wasm_bindgen::prelude::*;
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
@@ -10,7 +8,6 @@ pub enum Cell {
     Zombie(u8),
 }
 
-#[wasm_bindgen]
 pub struct World {
     width: u32,
     height: u32,
@@ -140,6 +137,3 @@ impl World {
         Ok(())
     }
 }
-
-#[wasm_bindgen]
-extern "C" {}
