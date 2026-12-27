@@ -3,7 +3,7 @@ mod utils;
 use wasm_bindgen::prelude::*;
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
-#[derive()]
+#[derive(Clone, Copy)]
 pub enum Cell {
     Dead,
     Alive,
@@ -18,10 +18,16 @@ pub struct World {
 }
 
 #[wasm_bindgen]
+pub fn life(iteration: i32) -> Result<(), JsValue> {
+    let world = World::new();
+
+    world.render()
+}
+
 impl World {
-    pub fn new() -> Self {
-        let width = 400;
-        let height = 400;
+    fn new() -> Self {
+        let width = 20;
+        let height = 20;
 
         let cells = (0..width * height)
             .map(|i| {
@@ -43,13 +49,13 @@ impl World {
         }
     }
 
-    pub fn render(&self) -> Result<(), JsValue> {
+    fn render(&self) -> Result<(), JsValue> {
         let window = web_sys::window().expect("No window");
         let document = window.document().expect("No document");
         let canvas = document
             .get_element_by_id("canvas")
             .expect("No canvas")
-            // spooky dynamic cast
+            // spooky dynamic cast from slides
             .dyn_into::<HtmlCanvasElement>()?;
 
         // get_context returns Result<Option,... >

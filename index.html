@@ -8,13 +8,11 @@
 <body>
     <canvas id="canvas" width=400 height=400></canvas>
     <script type="module">
-        import init, { World } from "./pkg/wasm_game_of_life.js";
+        import init, { life } from "./pkg/wasm_game_of_life.js";
 
         async function run() {
             await init();
-
-            const world = World.new();
-            world.render();
+            life(1);
         }
 
         run();
