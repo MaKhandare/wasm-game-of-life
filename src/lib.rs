@@ -126,7 +126,11 @@ impl World {
             let color = match cell {
                 Cell::Alive => "#000000",
                 Cell::Dead => "#FFFFFF",
-                Cell::Zombie(_) => "#00AA00",
+                Cell::Zombie(3) => "#00FF00",
+                Cell::Zombie(2) => "#00DD00",
+                Cell::Zombie(1) => "#00BB00",
+                Cell::Zombie(0) => "#00AA00",
+                Cell::Zombie(_) => "#FF0000", // should not happen but exhaustive match
             };
 
             context.set_fill_style_str(color);
