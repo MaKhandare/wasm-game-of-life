@@ -130,7 +130,7 @@ impl World {
                 Cell::Zombie(2) => "#00DD00",
                 Cell::Zombie(1) => "#00BB00",
                 Cell::Zombie(0) => "#00AA00",
-                Cell::Zombie(_) => "#FF0000", // should not happen but exhaustive match
+                Cell::Zombie(_) => "#FF0000", // should never happen but exhaustive match
             };
 
             context.set_fill_style_str(color);
@@ -143,6 +143,3 @@ impl World {
 
 #[wasm_bindgen]
 extern "C" {}
-
-#[wasm_bindgen]
-pub fn greet() {}
