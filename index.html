@@ -10,9 +10,21 @@
     <script type="module">
         import init, { life } from "./pkg/wasm_game_of_life.js";
 
+        const ITERATIONS = 30;
+        const DELAY_MS = 150;
+
         async function run() {
             await init();
-            life(1);
+
+            let i = 0;
+            function step() {
+                life(i);
+                i++;
+                if (i < ITERATIONS) {
+                    setTimeout(step, DELAY_MS);
+                }
+            }
+            step();
         }
 
         run();

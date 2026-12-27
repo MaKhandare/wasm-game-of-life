@@ -19,7 +19,11 @@ pub struct World {
 
 #[wasm_bindgen]
 pub fn life(iteration: i32) -> Result<(), JsValue> {
-    let world = World::new();
+    let mut world = World::new();
+
+    for _ in 0..iteration {
+        world.tick();
+    }
 
     world.render()
 }
@@ -47,6 +51,54 @@ impl World {
             height,
             cells,
         }
+    }
+
+    fn live_neighbors(&self, x: u32, y: u32) -> u8 {
+        let mut count = 0;
+
+        for dy in -1..=1 {
+            for dx in -1..=1 {
+                if dx == 0 && dy == 0 {
+                    continue;
+                }
+
+                let nx = x as i32 + dx;
+                let ny = y as i32 + dy;
+
+                if nx < 0 || ny < 0 || nx >= self.width as i32 || ny >= self.height as i32 {
+                    continue;
+                }
+
+                let idx = (ny as u32 * self.width + nx as u32) as usize;
+                if let Cell::Alive = self.cells[idx] {
+                    count += 1;
+                }
+            }
+        }
+
+        count
+    }
+
+    fn tick(&mut self) {
+        let next: Vec<Cell> = (0..self.width * self.height)
+            .map(|i| {
+                let x = i % self.width;
+                let y = i / self.width;
+                let cell = self.cells[i as usize];
+                let n = self.live_neighbors(x, y);
+
+                match (cell, n) {
+                    (Cell::Alive, 2) | (Cell::Alive, 3) => Cell::Alive,
+                    (Cell::Alive, _) => Cell::Zombie(3),
+                    (Cell::Dead, 3) | (Cell::Zombie(_), 3) => Cell::Alive,
+                    (Cell::Zombie(0), _) => Cell::Dead,
+                    (Cell::Zombie(x), _) => Cell::Zombie(x - 1),
+                    (Cell::Dead, _) => Cell::Dead,
+                }
+            })
+            .collect();
+
+        self.cells = next;
     }
 
     fn render(&self) -> Result<(), JsValue> {
